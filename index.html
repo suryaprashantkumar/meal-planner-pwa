@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hello</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hello">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14213d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --bg:#14213d; --fg:#fdf6e3; --accent:#fca311; }
+  html,body { height:100%; margin:0; }
+  body {
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system, system-ui, sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+    box-sizing:border-box; text-align:center;
+  }
+  h1 { font-size:3rem; margin:0 0 .5rem; letter-spacing:-.02em; }
+  p { margin:0; opacity:.7; }
+  button { margin-top:2rem; font:inherit; font-weight:600; padding:.8rem 1.6rem;
+    border:0; border-radius:999px; background:var(--accent); color:var(--bg); }
+</style>
+</head>
+<body>
+  <h1>Hello, world</h1>
+  <p id="status"></p>
+  <button id="btn">Count taps</button>
+<script>
+  // localStorage test: tap count survives closing the app
+  const status = document.getElementById('status');
+  const show = () => {
+    let n = 0;
+    try { n = Number(localStorage.getItem('taps') || 0); } catch (e) {}
+    status.textContent = 'Saved taps: ' + n;
+  };
+  document.getElementById('btn').onclick = () => {
+    try { localStorage.setItem('taps', Number(localStorage.getItem('taps') || 0) + 1); } catch (e) {}
+    show();
+  };
+  show();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
