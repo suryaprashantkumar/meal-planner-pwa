@@ -1,50 +1,398 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Hello</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hello">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#14213d">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<style>
-  :root { --bg:#14213d; --fg:#fdf6e3; --accent:#fca311; }
-  html,body { height:100%; margin:0; }
-  body {
-    background:var(--bg); color:var(--fg);
-    font-family:-apple-system, system-ui, sans-serif;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
-    box-sizing:border-box; text-align:center;
-  }
-  h1 { font-size:3rem; margin:0 0 .5rem; letter-spacing:-.02em; }
-  p { margin:0; opacity:.7; }
-  button { margin-top:2rem; font:inherit; font-weight:600; padding:.8rem 1.6rem;
-    border:0; border-radius:999px; background:var(--accent); color:var(--bg); }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meal Planner" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Meal & Grocery Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #007aff;
+      --danger: #ff3b30;
+      --border: #e5e5ea;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    .btn-text {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .hidden { display: none; }
+
+    /* Grocery Form */
+    .add-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    input, select {
+      font-size: 16px; /* Prevents iOS Safari zoom */
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--text);
+    }
+    .add-row input { flex: 1; min-width: 0; }
+    .add-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .cat-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 14px 4px 6px;
+    }
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .grocery-item:last-child { border-bottom: none; }
+    .grocery-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+    .grocery-item.done span { text-decoration: line-through; color: var(--muted); }
+    .grocery-item span { flex: 1; font-size: 16px; }
+    .del-btn { background: none; border: none; color: var(--muted); font-size: 18px; padding: 4px 8px; cursor: pointer; }
+
+    /* Meal Planner */
+    .day-title { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+    .meal-slot { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .meal-slot:last-child { margin-bottom: 0; }
+    .meal-label { width: 72px; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .meal-slot input { flex: 1; padding: 8px 10px; font-size: 15px; }
+
+    /* Backup Bar */
+    #backup-bar {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #restore-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Bottom Tab Bar */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    nav button {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 12px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav button.active { color: var(--accent); }
+  </style>
 </head>
 <body>
-  <h1>Hello, world</h1>
-  <p id="status"></p>
-  <button id="btn">Count taps</button>
-<script>
-  // localStorage test: tap count survives closing the app
-  const status = document.getElementById('status');
-  const show = () => {
-    let n = 0;
-    try { n = Number(localStorage.getItem('taps') || 0); } catch (e) {}
-    status.textContent = 'Saved taps: ' + n;
-  };
-  document.getElementById('btn').onclick = () => {
-    try { localStorage.setItem('taps', Number(localStorage.getItem('taps') || 0) + 1); } catch (e) {}
-    show();
-  };
-  show();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script>
+  <header>
+    <h1 id="page-title">Groceries</h1>
+    <button class="btn-text" id="clear-btn">Clear Checked</button>
+  </header>
+
+  <main>
+    <!-- GROCERY VIEW -->
+    <section id="grocery-view">
+      <form class="add-row" id="grocery-form">
+        <input type="text" id="item-input" placeholder="Add item..." required />
+        <select id="cat-select">
+          <option value="Produce">Produce</option>
+          <option value="Protein">Protein</option>
+          <option value="Pantry">Pantry</option>
+          <option value="Dairy/Alt">Dairy/Alt</option>
+          <option value="Other">Other</option>
+        </select>
+        <button type="submit" class="add-btn">Add</button>
+      </form>
+      <div id="grocery-list"></div>
+    </section>
+
+    <!-- MEAL PLAN VIEW -->
+    <section id="meal-view" class="hidden">
+      <div id="meal-list"></div>
+    </section>
+
+    <div id="backup-bar">
+      <span id="backup-status">No backup yet</span> ·
+      <button id="restore-btn">Restore Backup</button>
+    </div>
+  </main>
+
+  <nav>
+    <button id="tab-grocery" class="active">🛒 Groceries</button>
+    <button id="tab-meals">📅 Meal Plan</button>
+  </nav>
+
+  <script>
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const SLOTS = ["Breakfast", "Lunch", "Dinner"];
+
+    let groceries = JSON.parse(localStorage.getItem("mp_groceries") || "[]");
+    let meals = JSON.parse(localStorage.getItem("mp_meals") || "{}");
+    let activeTab = "grocery";
+
+    const save = () => {
+      localStorage.setItem("mp_groceries", JSON.stringify(groceries));
+      localStorage.setItem("mp_meals", JSON.stringify(meals));
+    };
+
+    // --- Daily Midnight Backup (Overwrite) ---
+    const getLocalDateStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    function updateBackupStatus() {
+      const raw = localStorage.getItem("mp_daily_backup");
+      const statusEl = document.getElementById("backup-status");
+      if (!raw) {
+        statusEl.textContent = "No backup yet";
+        return;
+      }
+      const { timestamp } = JSON.parse(raw);
+      statusEl.textContent = `Last backup: ${timestamp}`;
+    }
+
+    function runDailyBackup(force = false) {
+      const today = getLocalDateStr();
+      const lastDate = localStorage.getItem("mp_backup_date");
+
+      if (force || lastDate !== today) {
+        const snapshot = {
+          date: today,
+          timestamp: new Date().toLocaleString(),
+          groceries,
+          meals
+        };
+        // Overwrites the previous backup in localStorage
+        localStorage.setItem("mp_daily_backup", JSON.stringify(snapshot));
+        localStorage.setItem("mp_backup_date", today);
+        updateBackupStatus();
+      }
+    }
+
+    function scheduleMidnightBackup() {
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0, 0, 1 // 12:00:01 AM local time
+      );
+      setTimeout(() => {
+        runDailyBackup(true);
+        scheduleMidnightBackup();
+      }, nextMidnight - now);
+    }
+
+    document.getElementById("restore-btn").addEventListener("click", () => {
+      const raw = localStorage.getItem("mp_daily_backup");
+      if (!raw) return alert("No backup found yet.");
+      const backup = JSON.parse(raw);
+      if (confirm(`Restore backup from ${backup.timestamp}? This will overwrite your current data.`)) {
+        groceries = backup.groceries || [];
+        meals = backup.meals || {};
+        save();
+        renderGroceries();
+        renderMeals();
+      }
+    });
+
+    // Catch up if the app is reopened after midnight
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") runDailyBackup();
+    });
+
+    // --- UI Rendering ---
+    function renderGroceries() {
+      const container = document.getElementById("grocery-list");
+      container.innerHTML = "";
+      if (!groceries.length) {
+        container.innerHTML = `<p style="text-align:center;color:var(--muted);margin-top:32px;">Your list is empty.</p>`;
+        return;
+      }
+      const grouped = {};
+      groceries.forEach((item, idx) => {
+        const key = item.done ? "Checked" : item.cat;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push({ ...item, idx });
+      });
+
+      const order = ["Produce", "Protein", "Pantry", "Dairy/Alt", "Other", "Checked"];
+      order.forEach(cat => {
+        if (!grouped[cat]) return;
+        const title = document.createElement("div");
+        title.className = "cat-title";
+        title.textContent = cat;
+        container.appendChild(title);
+
+        const card = document.createElement("div");
+        card.className = "card";
+        grouped[cat].forEach(item => {
+          const row = document.createElement("div");
+          row.className = `grocery-item ${item.done ? "done" : ""}`;
+          row.innerHTML = `
+            <input type="checkbox" ${item.done ? "checked" : ""} />
+            <span>${item.name}</span>
+            <button class="del-btn" aria-label="Delete">×</button>
+          `;
+          row.querySelector("input").addEventListener("change", () => {
+            groceries[item.idx].done = !groceries[item.idx].done;
+            save();
+            renderGroceries();
+          });
+          row.querySelector(".del-btn").addEventListener("click", () => {
+            groceries.splice(item.idx, 1);
+            save();
+            renderGroceries();
+          });
+          card.appendChild(row);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    function renderMeals() {
+      const container = document.getElementById("meal-list");
+      container.innerHTML = "";
+      DAYS.forEach(day => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<div class="day-title">${day}</div>`;
+        SLOTS.forEach(slot => {
+          const key = `${day}_${slot}`;
+          const row = document.createElement("div");
+          row.className = "meal-slot";
+          row.innerHTML = `
+            <div class="meal-label">${slot}</div>
+            <input type="text" value="${(meals[key] || "").replace(/"/g, "&quot;")}" placeholder="Plan ${slot.toLowerCase()}..." />
+          `;
+          row.querySelector("input").addEventListener("input", (e) => {
+            meals[key] = e.target.value;
+            save();
+          });
+          card.appendChild(row);
+        });
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("grocery-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("item-input");
+      const cat = document.getElementById("cat-select").value;
+      if (!input.value.trim()) return;
+      groceries.unshift({ name: input.value.trim(), cat, done: false });
+      input.value = "";
+      save();
+      renderGroceries();
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", () => {
+      if (activeTab === "grocery") {
+        groceries = groceries.filter(i => !i.done);
+        save();
+        renderGroceries();
+      } else if (confirm("Clear all meals for the week?")) {
+        meals = {};
+        save();
+        renderMeals();
+      }
+    });
+
+    const switchTab = (tab) => {
+      activeTab = tab;
+      document.getElementById("grocery-view").classList.toggle("hidden", tab !== "grocery");
+      document.getElementById("meal-view").classList.toggle("hidden", tab !== "meals");
+      document.getElementById("tab-grocery").classList.toggle("active", tab === "grocery");
+      document.getElementById("tab-meals").classList.toggle("active", tab === "meals");
+      document.getElementById("page-title").textContent = tab === "grocery" ? "Groceries" : "Meal Plan";
+      document.getElementById("clear-btn").textContent = tab === "grocery" ? "Clear Checked" : "Clear Week";
+    };
+
+    document.getElementById("tab-grocery").addEventListener("click", () => switchTab("grocery"));
+    document.getElementById("tab-meals").addEventListener("click", () => switchTab("meals"));
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    // Init
+    renderGroceries();
+    renderMeals();
+    runDailyBackup();
+    updateBackupStatus();
+    scheduleMidnightBackup();
+  </script>
 </body>
 </html>
